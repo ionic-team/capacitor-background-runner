@@ -14,7 +14,8 @@
     "ios/Sources",
     "ios/Tests",
     "Package.swift",
-    "CapacitorBackgroundRunner.podspec"
+    "CapacitorBackgroundRunner.podspec",
+    "android/proguard-rules.pro"
   ],
   "author": "Ionic Team",
   "repository": {
@@ -49,11 +50,11 @@
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "@capacitor/android": "next",
-    "@capacitor/cli": "next",
-    "@capacitor/core": "next",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
     "@capacitor/docgen": "^0.3.1",
-    "@capacitor/ios": "next",
+    "@capacitor/ios": "^9.0.0",
     "@ionic/eslint-config": "^0.5.0",
     "@ionic/prettier-config": "^4.0.0",
     "@ionic/swiftlint-config": "^2.0.0",
@@ -66,7 +67,7 @@
     "typescript": "^5.9.3"
   },
   "peerDependencies": {
-    "@capacitor/core": ">=9.0.0-alpha.5"
+    "@capacitor/core": ">=9.0.0"
   },
   "prettier": "@ionic/prettier-config",
   "swiftlint": "@ionic/swiftlint-config",

@@ -3,12 +3,13 @@ const ionic = require('@ionic/eslint-config/recommended');
 module.exports = [
   {
     ignores: [
-      // eslint . --ext ts linted TypeScript only
+      '**/build/**',
+      '**/dist/**',
+      '**/example-app/**',
+      // the old lint script passed --ext ts, which flat config ignores
       '**/*.js',
       '**/*.mjs',
       '**/*.cjs',
-      '**/build/**',
-      '**/dist/**',
     ],
   },
   ...ionic,

@@ -7,3 +7,8 @@ allowBuilds:
   nx: true
   swiftlint: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@capacitor/android@9.0.0'
+  - '@capacitor/cli@9.0.0'
+  - '@capacitor/core@9.0.0'
+  - '@capacitor/ios@9.0.0'
