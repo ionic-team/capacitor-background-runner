@@ -1,5 +1,17 @@
 # Change Log
 
+## [4.1.0](https://github.com/ionic-team/capacitor-background-runner/compare/4.0.0...4.1.0) (2026-11-30)
+
+
+### Features
+
+* upgrade to Capacitor 9 GA ([#192](https://github.com/ionic-team/capacitor-background-runner/issues/192)) ([f0a2cf2](https://github.com/ionic-team/capacitor-background-runner/commit/f0a2cf286b6c1271b636eea65ee49a8ac672d96d))
+
+
+### Bug Fixes
+
+* **iOS:** scheduled at in the past ([#189](https://github.com/ionic-team/capacitor-background-runner/issues/189)) ([1fb9b5e](https://github.com/ionic-team/capacitor-background-runner/commit/1fb9b5ef10946d47697d6659ca0e279187738737))
+
 ## [4.0.0](https://github.com/ionic-team/capacitor-background-runner/compare/3.1.0...4.0.0) (2026-10-30)
 
 
