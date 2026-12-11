@@ -18,12 +18,15 @@ enum CapacitorGeolocationErrors: Error, Equatable {
 }
 
 class CapacitorGeolocation: NSObject, CapacitorGeolocationExports, CLLocationManagerDelegate {
+    private static let permissionManager = CLLocationManager()
+
     private weak var context: Context?
     private var pendingCurrentLocationCalls: [Int: (Result<CLLocation?, Error>) -> Void] = [:]
     private var isWatchingLocation: Bool = false
     private let locationManager: CLLocationManager
 
     private var permissionContinuation: CheckedContinuation<Void, Error>?
+    private var permissionLocationManager: CLLocationManager?
 
     var isWatchingPosition: Bool {
         return isWatchingLocation
@@ -36,7 +39,7 @@ class CapacitorGeolocation: NSObject, CapacitorGeolocationExports, CLLocationMan
         self.context = context
         self.locationManager.delegate = self
 
-        if CLLocationManager.authorizationStatus() == .authorizedAlways {
+        if self.locationManager.authorizationStatus == .authorizedAlways {
             self.locationManager.allowsBackgroundLocationUpdates = true
             self.locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
             self.locationManager.pausesLocationUpdatesAutomatically = false
@@ -55,8 +58,8 @@ class CapacitorGeolocation: NSObject, CapacitorGeolocationExports, CLLocationMan
 
         var permission: String = "prompt"
 
-        switch CLLocationManager.authorizationStatus() {
-        case .authorized, .authorizedWhenInUse, .authorizedAlways:
+        switch permissionManager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
             permission = "granted"
         case .notDetermined:
             permission = "prompt"
@@ -74,7 +77,7 @@ class CapacitorGeolocation: NSObject, CapacitorGeolocationExports, CLLocationMan
             return
         }
 
-        if CLLocationManager.authorizationStatus() != .notDetermined {
+        if self.locationManager.authorizationStatus != .notDetermined {
             return
         }
 
@@ -83,7 +86,12 @@ class CapacitorGeolocation: NSObject, CapacitorGeolocationExports, CLLocationMan
             permissionContinuation = continuation
 
             DispatchQueue.main.async {
-                self.locationManager.requestAlwaysAuthorization()
+                // Core Location delivers delegate callbacks on the run loop of the thread that created
+                // the manager, and this may run off the main thread, so ask through a main-thread manager.
+                let manager = CLLocationManager()
+                manager.delegate = self
+                self.permissionLocationManager = manager
+                manager.requestAlwaysAuthorization()
             }
         })
     }
@@ -164,6 +172,7 @@ class CapacitorGeolocation: NSObject, CapacitorGeolocationExports, CLLocationMan
         if let continuation = permissionContinuation {
             continuation.resume(throwing: error)
             permissionContinuation = nil
+            permissionLocationManager = nil
         }
 
         if let context = context, self.isWatchingLocation {
@@ -181,10 +190,13 @@ class CapacitorGeolocation: NSObject, CapacitorGeolocationExports, CLLocationMan
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        if let continuation = permissionContinuation {
-            continuation.resume()
-            permissionContinuation = nil
+        // Also called as soon as the delegate is set, while still undetermined: wait for the user's answer.
+        guard manager.authorizationStatus != .notDetermined, let continuation = permissionContinuation else {
+            return
         }
+        continuation.resume()
+        permissionContinuation = nil
+        permissionLocationManager = nil
     }
 
     private func buildLocationDict(location: CLLocation) -> [String: Any] {
