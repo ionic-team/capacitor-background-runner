@@ -11,7 +11,8 @@
         "feat/*",
         "fix/*",
         "chore/*",
-        "feat!/*"
+        "feat!/*",
+        "3.x"
       ],
       "conventionalCommits": true,
       "createRelease": "github",
