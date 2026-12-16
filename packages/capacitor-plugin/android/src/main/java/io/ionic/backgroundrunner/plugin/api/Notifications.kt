@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
@@ -28,6 +29,16 @@ class Notifications(context: Context) : NotificationsAPI {
 
     var defaultSmallIconID = AssetUtil.RESOURCE_ID_ZERO_VALUE
     var defaultSoundID = AssetUtil.RESOURCE_ID_ZERO_VALUE
+
+    private val iconColor: Int? by lazy {
+        config.getString("iconColor")?.let {
+            try {
+                Color.parseColor(it)
+            } catch (ex: IllegalArgumentException) {
+                null
+            }
+        }
+    }
 
     init {
         this.context = context
@@ -91,6 +102,7 @@ class Notifications(context: Context) : NotificationsAPI {
             builder.priority = NotificationCompat.PRIORITY_DEFAULT
             builder.setGroupSummary(it.groupSummary != null)
             builder.setSmallIcon(it.smallIcon(this.context, getDefaultSmallIcon()))
+            iconColor?.let { color -> builder.color = color }
 
             // Add action intent handling
             val actionIntent = Intent(".NOTIFICATION_CLICKED").apply {
