@@ -1,6 +1,10 @@
-name: "Release"
+name: "Release Dev"
 
-on: workflow_dispatch
+on:
+  push:
+    branches:
+      - 'main'
+  workflow_dispatch:
 
 jobs:
   setup:
@@ -26,12 +30,14 @@ jobs:
     secrets:
       CAP_GH_RELEASE_TOKEN: ${{ secrets.CAP_GH_RELEASE_TOKEN }}
 
-  release-npm:
+  release-npm-dev:
     needs: ['build-packages', 'lint-test', 'unit-tests']
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC)
     uses: ./.github/workflows/reusable_release-npm.yml
     with:
-      create-dev-release: false
+      create-dev-release: true
       create-rc-release: false
     secrets:
       CAP_GH_RELEASE_TOKEN: ${{ secrets.CAP_GH_RELEASE_TOKEN }}
-      NPM_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
