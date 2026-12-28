@@ -6,6 +6,10 @@ on:
       - next
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing (OIDC)
+
 concurrency:
   group: release-dev
   cancel-in-progress: true
@@ -23,11 +27,6 @@ jobs:
 
       - name: "Setup Tools"
         uses: ./.github/actions/setup-tools
-
-      - name: "NPM Identity"
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" >> ~/.npmrc
-          npm whoami
 
       - name: "Publish dev prerelease"
         working-directory: packages/capacitor-plugin
